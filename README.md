@@ -42,6 +42,8 @@ Set the Render health check path to `/actuator/health/readiness`. Choose the Fre
 
 An empty PostgreSQL database gets a demo catalog and upcoming screenings. Existing Railway/MySQL accounts and bookings require a separate migration. The application can also use an existing MySQL database with an updated JDBC URL and credentials.
 
+For a deployment that previously used credentials from the repository, rotate the old database password and JWT signing secret. Review the roles of any accounts transferred from the old database before reopening the service.
+
 Neon Free has usage limits and scales compute to zero when idle. Render Free can take about a minute to wake. The frontend shows progress and offers a retry when the API is unavailable. The chatbot uses its built-in booking flow by default.
 
 ### Vercel
