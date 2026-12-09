@@ -1,40 +1,91 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import './HeroCarousel.css';
 
-const fallbackBackdrop = 'https://image.tmdb.org/t/p/w1280/5Eip60UDiPLASyKjmHPMruggTc4.jpg';
-
 export default function HeroCarousel({ movies }) {
-  const [index, setIndex] = useState(0);
-  const movie = movies[index % movies.length];
-  const backdrop = movie?.backdropUrl || fallbackBackdrop;
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const nextSlide = useCallback(() => {
+    if (movies.length === 0) return;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setCurrentIndex((prev) => (prev + 1) % movies.length);
+      setIsTransitioning(false);
+    }, 500);
+  }, [movies.length]);
+
+  const prevSlide = () => {
+    if (movies.length === 0) return;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setCurrentIndex((prev) => (prev - 1 + movies.length) % movies.length);
+      setIsTransitioning(false);
+    }, 500);
+  };
+
+  useEffect(() => {
+    if (movies.length <= 1) return;
+    const interval = setInterval(nextSlide, 5000);
+    return () => clearInterval(interval);
+  }, [nextSlide, movies.length]);
+
+  if (!movies || movies.length === 0) return null;
+
+  const currentMovie = movies[currentIndex];
 
   return (
-    <section className="cinema-hero" aria-label="Cinema booking">
-      <img key={backdrop} className="cinema-hero-art" src={backdrop} alt="" fetchPriority="high"
-        onError={event => { event.currentTarget.style.visibility = 'hidden'; }} />
-      <div className="container cinema-hero-inner">
-        <div className="cinema-hero-copy">
-          <p className="cinema-kicker">Cinema booking demo</p>
-          <h1>Find your next<br />movie night.</h1>
-          <p>Explore showtimes, choose your seats, and book a demo ticket in minutes.</p>
-          <a className="btn-primary" href="#now-showing">Explore movies <span aria-hidden="true">↓</span></a>
+    <div className="hero-carousel">
+      <div className={`hero-slide ${isTransitioning ? 'fade-out' : 'fade-in'}`}>
+        <div className="hero-bg">
+          {currentMovie.backdropUrl ? (
+            <img src={currentMovie.backdropUrl} alt={currentMovie.title} />
+          ) : currentMovie.posterUrl ? (
+            <img src={currentMovie.posterUrl} alt={currentMovie.title} />
+          ) : (
+            <div className="hero-bg-placeholder" />
+          )}
+          <div className="hero-overlay"></div>
         </div>
-        {movie && (
-          <div className="cinema-feature">
-            <div>
-              <p className="cinema-kicker">Featured film</p>
-              <Link to={`/movies/${movie.id}`}>{movie.title} <span aria-hidden="true">↗</span></Link>
+
+        <div className="container hero-content">
+          <div className="hero-info-wrapper">
+            <span className="badge badge-gold mb-3">Now Showing</span>
+            <h1 className="hero-title">{currentMovie.title}</h1>
+            <div className="movie-meta mb-4">
+              {currentMovie.language && <span className="meta-tag">{currentMovie.language}</span>}
+              {currentMovie.genre && <span className="meta-tag">{currentMovie.genre}</span>}
+              {currentMovie.durationMins && <span className="meta-tag">{currentMovie.durationMins}m</span>}
             </div>
-            {movies.length > 1 && <div className="cinema-feature-controls">
-              <button type="button" aria-label="Previous featured movie"
-                onClick={() => setIndex((index + movies.length - 1) % movies.length)}>‹</button>
-              <button type="button" aria-label="Next featured movie"
-                onClick={() => setIndex((index + 1) % movies.length)}>›</button>
-            </div>}
+            <p className="hero-desc">{currentMovie.description}</p>
+            <div className="hero-actions">
+              <Link to={`/movies/${currentMovie.id}`} className="btn-primary">Book Tickets</Link>
+              <Link to="/movies" className="btn-outline glass-btn">View All Movies</Link>
+            </div>
           </div>
-        )}
+        </div>
       </div>
-    </section>
+
+      <div className="carousel-controls">
+        <button className="carousel-arrow prev" onClick={prevSlide}>&lsaquo;</button>
+        <button className="carousel-arrow next" onClick={nextSlide}>&rsaquo;</button>
+      </div>
+
+      <div className="carousel-dots">
+        {movies.map((_, index) => (
+          <button
+            key={index}
+            className={`dot ${index === currentIndex ? 'active' : ''}`}
+            onClick={() => {
+              setIsTransitioning(true);
+              setTimeout(() => {
+                setCurrentIndex(index);
+                setIsTransitioning(false);
+              }, 500);
+            }}
+          ></button>
+        ))}
+      </div>
+    </div>
   );
 }

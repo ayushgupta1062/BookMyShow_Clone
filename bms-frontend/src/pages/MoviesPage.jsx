@@ -1,61 +1,82 @@
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import useMovieCatalog from '../hooks/useMovieCatalog';
-import CatalogStatus from '../components/CatalogStatus';
+import { movieAPI } from '../services/api';
 import MovieCard from '../components/MovieCard';
 import './MoviesPage.css';
 
 export default function MoviesPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const search = searchParams.get('search') ?? '';
-  const catalog = useMovieCatalog(search);
-  const languages = [...new Set(catalog.movies.map(movie => movie.language).filter(Boolean))].sort();
-  const language = searchParams.get('language') ?? '';
-  const movies = catalog.movies.filter(movie => !language || movie.language === language);
+  const [movies, setMovies] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
 
-  function submitSearch(event) {
-    event.preventDefault();
-    const query = new FormData(event.currentTarget).get('title').trim();
-    setSearchParams(query ? { search: query } : {});
-  }
+  const fetchMovies = useCallback((query) => {
+    const request = query ? movieAPI.search(query) : movieAPI.getAll();
+    request
+      .then(res => setMovies(res.data))
+      .catch(err => console.error(err))
+      .finally(() => setLoading(false));
+  }, []);
 
-  function filterLanguage(event) {
-    const next = new URLSearchParams(searchParams);
-    if (event.target.value) next.set('language', event.target.value);
-    else next.delete('language');
-    setSearchParams(next);
-  }
+  useEffect(() => {
+    fetchMovies(initialSearch);
+  }, [initialSearch, fetchMovies]);
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+    if (e.target.value.length === 0 || e.target.value.length > 2) {
+      // Basic debounce concept or just fetch on enter
+      // Here we just fetch immediately if empty, otherwise wait for button
+      if (e.target.value.length === 0) {
+        setLoading(true);
+        fetchMovies('');
+      }
+    }
+  };
+
+  const executeSearch = (e) => {
+    e.preventDefault();
+    setLoading(true);
+    fetchMovies(searchTerm);
+  };
 
   return (
-    <main className="page movies-page container">
+    <div className="page movies-page container">
       <div className="page-header">
         <div>
-          <h1 className="section-title">Browse movies</h1>
-          <p className="section-subtitle">Find a title and see available showtimes.</p>
+          <h1 className="section-title">Explore <span className="gradient-text">Movies</span></h1>
+          <p className="section-subtitle">Find your next cinematic experience</p>
         </div>
-        <form className="movies-search-form" onSubmit={submitSearch} role="search">
-          <input key={search} type="search" name="title" aria-label="Movie title" placeholder="Search by title"
-            className="input-field search-input" defaultValue={search} />
+
+        <form className="movies-search-form" onSubmit={executeSearch}>
+          <input
+            type="text"
+            placeholder="Search by title..."
+            className="input-field search-input"
+            value={searchTerm}
+            onChange={handleSearchChange}
+          />
           <button type="submit" className="btn-primary search-btn">Search</button>
         </form>
       </div>
-      {languages.length > 0 && (
-        <div className="movie-filter">
-          <label htmlFor="movie-language">Language</label>
-          <select id="movie-language" className="input-field" value={language} onChange={filterLanguage}>
-            <option value="">All languages</option>
-            {languages.map(option => <option key={option}>{option}</option>)}
-          </select>
+
+      {loading ? (
+        <div className="movies-grid">
+          {[...Array(8)].map((_, i) => <div key={i} className="movie-card skeleton" style={{ height: '380px' }}></div>)}
         </div>
-      )}
-      {movies.length > 0 ? (
+      ) : movies.length > 0 ? (
         <div className="movies-grid">
           {movies.map(movie => <MovieCard key={movie.id} movie={movie} />)}
         </div>
       ) : (
-        <CatalogStatus {...catalog}
-          emptyMessage={search || language ? 'No movies match your filters.' : 'No movies are currently showing.'} />
+        <div className="empty-state">
+          <div className="empty-icon">🍿</div>
+          <h3>No movies found</h3>
+          <p>Try adjusting your search criteria</p>
+          <button className="btn-outline mt-3" onClick={() => {setSearchTerm(''); setLoading(true); fetchMovies('');}}>Clear Search</button>
+        </div>
       )}
-      {(search || language) && <button className="btn-outline clear-filters" onClick={() => setSearchParams({})}>Clear filters</button>}
-    </main>
+    </div>
   );
 }

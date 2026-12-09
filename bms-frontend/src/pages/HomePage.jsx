@@ -1,37 +1,65 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import useMovieCatalog from '../hooks/useMovieCatalog';
-import CatalogStatus from '../components/CatalogStatus';
+import { movieAPI } from '../services/api';
 import MovieCard from '../components/MovieCard';
 import HeroCarousel from '../components/HeroCarousel';
 import './HomePage.css';
 
 export default function HomePage() {
-  const catalog = useMovieCatalog();
+  const [movies, setMovies] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    movieAPI.getAll({ signal: controller.signal })
+      .then(({ data }) => {
+        if (!Array.isArray(data)) throw new Error('Invalid movie catalog');
+        setMovies(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [attempt]);
 
   return (
-    <main className="page home-page">
-      <HeroCarousel movies={catalog.movies} />
-      <section className="catalog-section container" id="now-showing" aria-labelledby="catalog-heading">
-        <div className="catalog-heading">
-          <div>
-            <h2 id="catalog-heading" className="section-title">Now showing</h2>
-            <p>Browse the demo lineup and pick a showtime.</p>
-          </div>
-          <Link to="/movies" className="catalog-link">All movies <span aria-hidden="true">↗</span></Link>
+    <div className="page home-page">
+      {!loading && movies.length > 0 && (
+        <HeroCarousel movies={movies} />
+      )}
+
+      <section className="section container">
+        <div className="section-header">
+          <h2 className="section-title">Recommended <span className="gradient-text">Movies</span></h2>
+          <Link to="/movies" className="view-all-link">See all →</Link>
         </div>
-        {catalog.movies.length > 0 ? (
+
+        {loading ? (
           <div className="movies-grid">
-            {catalog.movies.map(movie => <MovieCard key={movie.id} movie={movie} />)}
+            {[1, 2, 3, 4, 5].map(i => <div key={i} className="movie-card skeleton" style={{ height: '380px' }}></div>)}
           </div>
-        ) : <CatalogStatus {...catalog} emptyMessage="No movies are currently showing." />}
+        ) : failed ? (
+          <div className="empty-state" role="alert">
+            <p>The movie catalog is temporarily unavailable.</p>
+            <button className="btn-outline mt-3" onClick={() => {
+              setLoading(true);
+              setFailed(false);
+              setAttempt(value => value + 1);
+            }}>Try again</button>
+          </div>
+        ) : (
+          <div className="movies-grid">
+            {movies.slice(1).map(movie => (
+              <MovieCard key={movie.id} movie={movie} />
+            ))}
+          </div>
+        )}
       </section>
-      <footer className="cinema-footer">
-        <div className="container">
-          <strong>Matinee</strong>
-          <span>Portfolio demo · Bookings and payments are simulated.</span>
-          <a href="https://github.com/ayushgupta1062/BookMyShow_Clone">Source code ↗</a>
-        </div>
-      </footer>
-    </main>
+    </div>
   );
 }

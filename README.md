@@ -1,8 +1,22 @@
-# Matinee
+# BookMyShow Clone
 
-Matinee is a full-stack cinema booking portfolio demo. Browse films, choose a showtime, explore the seat map, and confirm a simulated booking. The booking assistant works without an AI subscription, and the admin dashboard manages the catalog, venues, and schedule.
+BookMyShow Clone is a full-stack cinema booking portfolio demo. Browse films, choose a showtime, explore the seat map, and confirm a simulated booking. The booking assistant works without an AI subscription, and the admin dashboard manages the catalog, venues, and schedule.
 
 [Live demo](https://book-my-show-clone-neon.vercel.app/)
+
+## 📸 Screenshots
+
+<img width="1914" height="916" alt="Screenshot 2026-04-27 011001" src="https://github.com/user-attachments/assets/5caff43d-45fc-4454-871f-1cbdea27775d" />
+
+*Modern Home Page with Trending Movies*
+
+<img width="1907" height="917" alt="Screenshot 2026-04-27 011348" src="https://github.com/user-attachments/assets/48e0bfef-2335-4ff3-b785-81b6e3693763" />
+
+*Interactive Seat Selection UI*
+
+<img width="1914" height="924" alt="Screenshot 2026-04-27 011514" src="https://github.com/user-attachments/assets/400424c6-fba7-40a2-8a06-df1d58cf3375" />
+
+*User Booking History & Profile*
 
 ## Run locally
 

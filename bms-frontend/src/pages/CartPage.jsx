@@ -10,7 +10,6 @@ export default function CartPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [processing, setProcessing] = useState(false);
-  const [checkoutError, setCheckoutError] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('CARD');
 
   useEffect(() => {
@@ -22,13 +21,12 @@ export default function CartPage() {
 
   const handleConfirm = () => {
     setProcessing(true);
-    setCheckoutError('');
     cartAPI.confirm(cartId, paymentMethod)
-      .then(res => {
-        navigate('/profile', { replace: true, state: { confirmation: res.data.bookingNumber } });
+      .then(() => {
+        navigate('/profile', { replace: true });
       })
       .catch(err => {
-        setCheckoutError(err.response?.data?.message || 'Failed to confirm booking. Please try again.');
+        alert(err.response?.data?.message || 'Failed to confirm booking.');
         setProcessing(false);
       });
   };
@@ -50,7 +48,7 @@ export default function CartPage() {
   return (
     <div className="page container cart-page">
       <h2 className="section-title mb-4">Checkout <span className="gradient-text">Summary</span></h2>
-      
+
       <div className="cart-layout">
         <div className="cart-details glass-card">
           <div className="cart-movie-info">
@@ -61,9 +59,9 @@ export default function CartPage() {
               <p className="text-secondary">{new Date(cart.show.startTime).toLocaleString()}</p>
             </div>
           </div>
-          
+
           <div className="divider" />
-          
+
           <h4 className="mb-3">Selected Seats ({cart.seats.length})</h4>
           <div className="cart-seats-list">
             {cart.seats.map(seat => (
@@ -76,19 +74,18 @@ export default function CartPage() {
         </div>
 
         <div className="cart-summary glass-card">
-          <h3 className="mb-4">Demo payment</h3>
-          
+          <h3 className="mb-4">Demo Payment</h3>
+
           <div className="summary-row">
-            <span>Ticket total</span>
+            <span>Ticket Total</span>
             <span>₹{cart.totalPrice.toFixed(2)}</span>
           </div>
 
           <div className="payment-methods mt-4">
-            <label className="input-label" htmlFor="demo-payment">Simulated payment method</label>
-            <select 
-              id="demo-payment"
-              className="input-field" 
-              value={paymentMethod} 
+            <h4 className="mb-3">Select Payment Method</h4>
+            <select
+              className="input-field"
+              value={paymentMethod}
               onChange={e => setPaymentMethod(e.target.value)}
             >
               <option value="CARD">Credit/Debit Card</option>
@@ -97,15 +94,14 @@ export default function CartPage() {
             </select>
           </div>
 
-          <button 
-            className="btn-primary w-100 mt-4" 
+          <button
+            className="btn-primary w-100 mt-4"
             onClick={handleConfirm}
             disabled={processing}
             style={{padding: '16px', fontSize: '1.1rem'}}
           >
-            {processing ? 'Confirming…' : 'Confirm demo booking'}
+            {processing ? 'Confirming Booking...' : 'Confirm Demo Booking'}
           </button>
-          {checkoutError && <p role="alert">{checkoutError}</p>}
           <p className="cart-timer text-muted text-center mt-3">
             <small>Cart expires at {new Date(cart.expiresAt).toLocaleTimeString()}</small>
           </p>

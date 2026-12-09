@@ -212,24 +212,3 @@ body {
   .section { padding: 40px 0; }
   .container { padding: 0 16px; }
 }
-
-:root {
-  --bg-primary: #151316;
-  --bg-secondary: #1d191e;
-  --accent: #ae403b;
-  --accent-hover: #bf4640;
-  --accent-light: #ae403b33;
-  --text-secondary: #c2b8bf;
-  --text-muted: #a69aa2;
-  --font: var(--font-body);
-}
-.page.container { padding-top: 100px; }
-.movies-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
-.movie-poster[hidden] { display: none; }
-:focus-visible { outline: 2px solid #ffc0a2; outline-offset: 4px; }
-@media (max-width: 500px) {
-  .movies-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}

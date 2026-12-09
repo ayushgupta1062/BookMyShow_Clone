@@ -93,7 +93,6 @@
 .nav-links a:hover { color: white; }
 .admin-link { color: var(--gold) !important; display: flex; align-items: center; }
 .nav-actions { display: flex; gap: 12px; align-items: center; margin-left: auto; }
-.nav-actions > a { text-decoration: none; }
 .user-menu { position: relative; }
 .user-avatar {
   display: flex;
@@ -171,18 +170,3 @@
 .drop-item:hover { background: var(--bg-card); color: white; }
 .drop-item:hover svg { opacity: 1; color: var(--accent); }
 .drop-logout:hover { color: var(--accent); }
-
-.navbar { background: #151316; border-color: var(--border); }
-.nav-logo { gap: 8px; }
-.nav-search-input { min-width: 0; }
-.nav-search { min-width: 100px; }
-.nav-links a.active { color: var(--text-primary); }
-@media (max-width: 690px) {
-  .nav-inner { gap: 12px; padding: 0 14px; }
-  .nav-search { display: none; }
-  .nav-links { gap: 10px; }
-  .nav-actions { gap: 7px; }
-  .nav-actions > a { padding: 8px 10px !important; font-size: .75rem !important; white-space: nowrap; }
-  .nav-logo .logo-icon-svg { display: none; }
-  .nav-actions .user-name { display: none; }
-}

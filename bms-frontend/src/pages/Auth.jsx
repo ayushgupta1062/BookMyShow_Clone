@@ -22,7 +22,7 @@ export default function Auth({ isLogin }) {
       } else {
         await signup(formData);
       }
-      
+
       const returnUrl = location.state?.returnTo || '/';
       navigate(returnUrl);
     } catch (err) {
@@ -39,9 +39,9 @@ export default function Auth({ isLogin }) {
       <div className="auth-card glass-card">
         <div className="auth-header text-center mb-4">
           <h2>{isLogin ? 'Welcome Back' : 'Create Account'}</h2>
-          <p className="text-secondary">{isLogin ? 'Log in to continue booking' : 'Create an account to book demo tickets'}</p>
+          <p className="text-secondary">{isLogin ? 'Log in to continue booking' : 'Join the BookMyShow community'}</p>
         </div>
-        
+
         {error && <div className="auth-error">{error}</div>}
 
         <form onSubmit={handleSubmit} className="auth-form">
