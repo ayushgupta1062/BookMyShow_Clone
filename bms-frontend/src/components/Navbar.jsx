@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
 
@@ -25,7 +25,7 @@ export default function Navbar() {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    if (searchVal.trim()) { navigate(`/movies?search=${searchVal}`); setSearchVal(''); }
+    if (searchVal.trim()) { navigate(`/movies?search=${encodeURIComponent(searchVal.trim())}`); setSearchVal(''); }
   };
 
   return (
@@ -35,23 +35,23 @@ export default function Navbar() {
           <span className="logo-icon-svg">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><path d="M7 3v18"></path><path d="M17 3v18"></path><path d="M3 7h4"></path><path d="M3 12h18"></path><path d="M3 17h4"></path><path d="M17 17h4"></path><path d="M17 12h4"></path><path d="M17 7h4"></path></svg>
           </span>
-          <span className="logo-text">Book<span>My</span>Show</span>
+          <span className="logo-text">Matinee</span>
         </Link>
 
         <form className="nav-search" onSubmit={handleSearch}>
           <input
             value={searchVal}
             onChange={e => setSearchVal(e.target.value)}
-            placeholder="Search movies..."
+            aria-label="Movie title" placeholder="Search movies..."
             className="nav-search-input"
           />
-          <button type="submit" className="nav-search-btn">
+          <button type="submit" aria-label="Search movies" className="nav-search-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
           </button>
         </form>
 
         <div className="nav-links">
-          <Link to="/movies">Movies</Link>
+          <NavLink to="/movies">Movies</NavLink>
           {isAdmin && <Link to="/admin" className="admin-link">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{width:'16px',height:'16px',marginRight:'4px'}}><path d="m13 2-2 10h3L11 22l2-10h-3l2-10z"></path></svg>
             Admin
@@ -61,7 +61,7 @@ export default function Navbar() {
         <div className="nav-actions">
           {user ? (
             <div className="user-menu" ref={dropRef}>
-              <button className="user-avatar" onClick={() => setDropOpen(p => !p)}>
+              <button className="user-avatar" aria-label="Account menu" aria-expanded={dropOpen} onClick={() => setDropOpen(p => !p)}>
                 <span className="avatar-char">{user.name?.[0]?.toUpperCase()}</span>
                 <span className="user-name">{user.name?.split(' ')[0]}</span>
                 <span className="chevron-svg">

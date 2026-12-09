@@ -145,10 +145,9 @@ public class ChatService {
         Movie movie = matched.get();
         ctx.setSelectedMovieId(movie.getId());
         ctx.setSelectedMovieTitle(movie.getTitle());
-        ctx.setStep("CITY");
 
         // Get available cities
-        List<String> cities = showRepository.findByMovieId(movie.getId()).stream()
+        List<String> cities = upcomingShows(movie.getId()).stream()
                 .map(s -> s.getScreen().getTheater().getCity())
                 .distinct()
                 .collect(Collectors.toList());
@@ -159,24 +158,25 @@ public class ChatService {
                     "Please choose another movie:", getMovieOptions());
         }
 
+        ctx.setStep("CITY");
         return buildMessage("CITY",
                 "🎬 Excellent choice! **" + movie.getTitle() + "** it is! " +
                 "Which city are you in?", cities);
     }
 
     private ChatMessage handleCityStep(BookingContext ctx, String userMsg) {
-        List<Show> shows = showRepository.findByMovie_IdAndScreen_Theater_City(ctx.getSelectedMovieId(), userMsg);
+        List<Show> shows = upcomingShows(ctx.getSelectedMovieId(), userMsg);
 
         if (shows.isEmpty()) {
             // Try case-insensitive search
-            List<Show> allShows = showRepository.findByMovieId(ctx.getSelectedMovieId());
+            List<Show> allShows = upcomingShows(ctx.getSelectedMovieId());
             shows = allShows.stream()
                     .filter(s -> s.getScreen().getTheater().getCity().toLowerCase().contains(userMsg.toLowerCase()))
                     .collect(Collectors.toList());
         }
 
         if (shows.isEmpty()) {
-            List<String> availableCities = showRepository.findByMovieId(ctx.getSelectedMovieId()).stream()
+            List<String> availableCities = upcomingShows(ctx.getSelectedMovieId()).stream()
                     .map(s -> s.getScreen().getTheater().getCity())
                     .distinct()
                     .collect(Collectors.toList());
@@ -185,7 +185,7 @@ public class ChatService {
                     availableCities);
         }
 
-        ctx.setSelectedCity(userMsg);
+        ctx.setSelectedCity(shows.get(0).getScreen().getTheater().getCity());
         ctx.setStep("DATE");
 
         // Get available dates
@@ -215,14 +215,11 @@ public class ChatService {
             }
         }
 
-        ctx.setSelectedDate(selectedDate.toString());
-        ctx.setStep("TIME");
-
         // Get shows on this date
         LocalDateTime startOfDay = selectedDate.atStartOfDay();
         LocalDateTime endOfDay = selectedDate.atTime(23, 59, 59);
 
-        List<Show> shows = showRepository.findByMovie_IdAndScreen_Theater_City(
+        List<Show> shows = upcomingShows(
                 ctx.getSelectedMovieId(), ctx.getSelectedCity()
         ).stream()
                 .filter(s -> !s.getStartTime().isBefore(startOfDay) && !s.getStartTime().isAfter(endOfDay))
@@ -234,6 +231,8 @@ public class ChatService {
                     getDateOptions(ctx));
         }
 
+        ctx.setSelectedDate(selectedDate.toString());
+        ctx.setStep("TIME");
         List<String> timeOptions = shows.stream()
                 .map(s -> s.getStartTime().format(DateTimeFormatter.ofPattern("HH:mm")) +
                           " - " + s.getScreen().getTheater().getName() +
@@ -409,9 +408,19 @@ public class ChatService {
                 .map(Movie::getTitle).limit(8).collect(Collectors.toList());
     }
 
+    private List<Show> upcomingShows(Long movieId) {
+        return showRepository.findByMovieIdAndStartTimeAfterOrderByStartTime(
+                movieId, LocalDateTime.now(com.cfs.bms.component.ShowGeneratorTask.CINEMA_ZONE));
+    }
+
+    private List<Show> upcomingShows(Long movieId, String city) {
+        return showRepository.findByMovie_IdAndScreen_Theater_CityIgnoreCaseAndStartTimeAfterOrderByStartTime(
+                movieId, city.trim(), LocalDateTime.now(com.cfs.bms.component.ShowGeneratorTask.CINEMA_ZONE));
+    }
+
     private List<String> getDateOptions(BookingContext ctx) {
         if (ctx.getSelectedMovieId() == null || ctx.getSelectedCity() == null) return List.of();
-        return showRepository.findByMovie_IdAndScreen_Theater_City(ctx.getSelectedMovieId(), ctx.getSelectedCity())
+        return upcomingShows(ctx.getSelectedMovieId(), ctx.getSelectedCity())
                 .stream()
                 .map(s -> s.getStartTime().toLocalDate().toString())
                 .distinct().sorted().limit(7).collect(Collectors.toList());
@@ -421,7 +430,7 @@ public class ChatService {
         if (ctx.getSelectedMovieId() == null || ctx.getSelectedCity() == null || ctx.getSelectedDate() == null)
             return List.of();
         LocalDate date = LocalDate.parse(ctx.getSelectedDate());
-        return showRepository.findByMovie_IdAndScreen_Theater_City(ctx.getSelectedMovieId(), ctx.getSelectedCity())
+        return upcomingShows(ctx.getSelectedMovieId(), ctx.getSelectedCity())
                 .stream()
                 .filter(s -> s.getStartTime().toLocalDate().equals(date))
                 .map(s -> s.getStartTime().format(DateTimeFormatter.ofPattern("HH:mm")) +

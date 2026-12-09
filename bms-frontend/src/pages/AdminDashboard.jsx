@@ -35,13 +35,12 @@ export default function AdminDashboard() {
   }, [activeTab]);
 
   useEffect(() => {
-    if (showData.theaterId) {
-      screenAPI.getByTheater(showData.theaterId)
-        .then(res => setScreensList(res.data))
-        .catch(console.error);
-    } else {
-      setScreensList([]);
-    }
+    if (!showData.theaterId) return;
+    let active = true;
+    screenAPI.getByTheater(showData.theaterId)
+      .then(res => { if (active) setScreensList(res.data); })
+      .catch(console.error);
+    return () => { active = false; };
   }, [showData.theaterId]);
 
   const showMsg = (type, text) => {
@@ -64,7 +63,7 @@ export default function AdminDashboard() {
     setManagingMovie(movie);
     showAPI.getByMovie(movie.id)
       .then(res => setShowsForMovie(res.data))
-      .catch(err => showMsg('error', 'Error fetching shows'));
+       .catch(() => showMsg('error', 'Error fetching shows'));
   };
 
   const handleDeleteShow = (showId) => {
@@ -74,7 +73,7 @@ export default function AdminDashboard() {
           showMsg('success', 'Show deleted successfully!');
           setShowsForMovie(showsForMovie.filter(s => s.id !== showId));
         })
-        .catch(err => showMsg('error', 'Error deleting show.'));
+         .catch(() => showMsg('error', 'Error deleting show.'));
     }
   };
 
@@ -87,7 +86,7 @@ export default function AdminDashboard() {
         setShowsForMovie(showsForMovie.map(s => s.id === showId ? res.data : s));
         setEditingShowId(null);
       })
-      .catch(err => showMsg('error', 'Error updating time.'))
+       .catch(() => showMsg('error', 'Error updating time.'))
       .finally(() => setLoading(false));
   };
 
@@ -233,7 +232,7 @@ export default function AdminDashboard() {
               
               <div className="form-group">
                 <label className="input-label">Select Theater</label>
-                <select className="input-field" required value={showData.theaterId} onChange={e => setShowData({...showData, theaterId: e.target.value})}>
+                <select className="input-field" required value={showData.theaterId} onChange={e => { setScreensList([]); setShowData({...showData, theaterId: e.target.value, screenId: ''}); }}>
                   <option value="">-- Choose Theater --</option>
                   {theatersList.map(t => <option key={t.id} value={t.id}>{t.name} ({t.city})</option>)}
                 </select>

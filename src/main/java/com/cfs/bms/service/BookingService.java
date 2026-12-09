@@ -41,7 +41,14 @@ public class BookingService {
         Show show = showRepository.findById(bookingRequest.getShowId())
                 .orElseThrow(()->new ResourceNotFoundException("Show Not Found"));
 
-        List<ShowSeat> selectedSeats=showSeatRepository.findAllById(bookingRequest.getSeatIds());
+        if (!show.getStartTime().isAfter(LocalDateTime.now(com.cfs.bms.component.ShowGeneratorTask.CINEMA_ZONE))) {
+            throw new SeatUnavaliableException("This show has already started");
+        }
+        List<ShowSeat> selectedSeats = showSeatRepository.findByShowIdAndIdInOrderById(
+                show.getId(), bookingRequest.getSeatIds());
+        if (selectedSeats.isEmpty() || selectedSeats.size() != bookingRequest.getSeatIds().size()) {
+            throw new SeatUnavaliableException("Select valid seats for this show");
+        }
 
         for(ShowSeat seat:selectedSeats)
         {
@@ -125,10 +132,7 @@ public class BookingService {
 
         booking.setStatus("CANCELLED");
 
-        List<ShowSeat> seats=showSeatRepository.findAll()
-                .stream()
-                .filter(seat->seat.getBooking()!=null && seat.getBooking().getId().equals(booking.getId()))
-                .collect(Collectors.toList());
+        List<ShowSeat> seats = showSeatRepository.findByBookingId(booking.getId());
 
         seats.forEach(seat->{
             seat.setStatus("AVAILABLE");

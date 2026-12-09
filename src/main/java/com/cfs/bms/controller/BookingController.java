@@ -18,25 +18,25 @@ public class BookingController {
     private BookingService bookingService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    @PreAuthorize("@bookingAccess.user(#bookingRequest.userId, authentication.name)")
     public ResponseEntity<BookingDto> createBooking(@Valid @RequestBody BookingRequestDto bookingRequest) {
         return new ResponseEntity<>(bookingService.createBooking(bookingRequest), HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    @PreAuthorize("@bookingAccess.booking(#id, authentication.name)")
     public ResponseEntity<BookingDto> getBookingById(@PathVariable Long id) {
         return ResponseEntity.ok(bookingService.getBookingById(id));
     }
 
     @DeleteMapping("/{id}/cancel")
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    @PreAuthorize("@bookingAccess.booking(#id, authentication.name)")
     public ResponseEntity<BookingDto> cancelBooking(@PathVariable Long id) {
         return ResponseEntity.ok(bookingService.cancelBooking(id));
     }
 
     @GetMapping("/user/{userId}")
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    @PreAuthorize("@bookingAccess.user(#userId, authentication.name)")
     public ResponseEntity<java.util.List<BookingDto>> getUserBookings(@PathVariable Long userId) {
         return ResponseEntity.ok(bookingService.getBookingByUserId(userId));
     }

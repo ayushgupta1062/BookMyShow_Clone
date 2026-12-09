@@ -2,6 +2,7 @@ package com.cfs.bms.dto;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 import java.util.List;
@@ -15,5 +16,6 @@ public class CartRequestDto {
     private Long showId;
 
     @NotEmpty(message = "At least one seat must be selected")
+    @Size(max = 10)
     private List<Long> seatIds;
 }

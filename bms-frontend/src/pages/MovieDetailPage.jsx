@@ -45,7 +45,7 @@ export default function MovieDetailPage() {
   return (
     <div className="page movie-detail-page">
       <div className="movie-banner">
-        <div className="banner-bg" style={{backgroundImage: `url(${movie.posterUrl})`}}></div>
+        <div className="banner-bg" style={{backgroundImage: `url(${movie.backdropUrl || movie.posterUrl})`}}></div>
         <div className="container banner-content">
           <img src={movie.posterUrl} alt={movie.title} className="detail-poster" />
           <div className="detail-info">
@@ -73,8 +73,8 @@ export default function MovieDetailPage() {
                   className={`date-btn ${selectedDate === date ? 'active' : ''}`}
                   onClick={() => setSelectedDate(date)}
                 >
-                  <div className="date-month">{new Date(date).toLocaleString('default', { month: 'short' })}</div>
-                  <div className="date-day">{new Date(date).getDate()}</div>
+                  <div className="date-month">{new Date(`${date}T12:00:00`).toLocaleString('en-IN', { month: 'short' })}</div>
+                  <div className="date-day">{date.slice(-2)}</div>
                 </button>
               ))}
             </div>
@@ -82,7 +82,7 @@ export default function MovieDetailPage() {
             <div className="theater-list">
               {Object.entries(showsByTheater).map(([theaterName, tShows]) => (
                 <div key={theaterName} className="theater-item glass-card">
-                  <h3 className="theater-name">🏛️ {theaterName}</h3>
+                  <h3 className="theater-name">{theaterName} · {tShows[0].screen.theater.city}</h3>
                   <div className="show-times">
                     {tShows.map(show => {
                       const time = new Date(show.startTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});

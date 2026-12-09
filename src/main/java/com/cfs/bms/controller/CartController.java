@@ -12,7 +12,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/cart")
@@ -22,24 +21,25 @@ public class CartController {
     private CartService cartService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    @PreAuthorize("@bookingAccess.user(#request.userId, authentication.name)")
     public ResponseEntity<CartDto> createCart(@Valid @RequestBody CartRequestDto request) {
         return new ResponseEntity<>(cartService.createCart(request), HttpStatus.CREATED);
     }
 
     @GetMapping("/{cartId}")
+    @PreAuthorize("@bookingAccess.cart(#cartId, authentication.name)")
     public ResponseEntity<CartDto> getCart(@PathVariable String cartId) {
         return ResponseEntity.ok(cartService.getCartByCartId(cartId));
     }
 
     @GetMapping("/user/{userId}")
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    @PreAuthorize("@bookingAccess.user(#userId, authentication.name)")
     public ResponseEntity<List<CartDto>> getUserCarts(@PathVariable Long userId) {
         return ResponseEntity.ok(cartService.getCartsByUser(userId));
     }
 
     @PostMapping("/{cartId}/confirm")
-    @PreAuthorize("hasAnyRole('USER','ADMIN')")
+    @PreAuthorize("@bookingAccess.cart(#cartId, authentication.name)")
     public ResponseEntity<BookingDto> confirmCart(
             @PathVariable String cartId,
             @RequestParam(defaultValue = "ONLINE") String paymentMethod) {

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
 import { chatAPI } from '../services/api';
-import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import './ChatbotWidget.css';
 
@@ -10,15 +9,8 @@ export default function ChatbotWidget() {
   const [sessionId, setSessionId] = useState(null);
   const [inputVal, setInputVal] = useState('');
   const [typing, setTyping] = useState(false);
-  const { user } = useAuth();
   const navigate = useNavigate();
   const messagesEndRef = useRef(null);
-
-  useEffect(() => {
-    if (isOpen && !sessionId) {
-      initChat();
-    }
-  }, [isOpen]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -27,10 +19,10 @@ export default function ChatbotWidget() {
   const initChat = async () => {
     setTyping(true);
     try {
-      const res = await chatAPI.start(user?.id);
+      const res = await chatAPI.start();
       setSessionId(res.data.sessionId);
       setMessages([res.data.message]);
-    } catch (err) {
+    } catch {
       setMessages([{ role: 'assistant', content: 'Could not connect to CineBot.' }]);
     }
     setTyping(false);
@@ -46,9 +38,9 @@ export default function ChatbotWidget() {
     setTyping(true);
 
     try {
-      const res = await chatAPI.sendMessage({ sessionId, message: text, userId: user?.id });
+      const res = await chatAPI.sendMessage({ sessionId, message: text });
       setMessages(prev => [...prev, res.data]);
-    } catch (err) {
+    } catch {
       setMessages(prev => [...prev, { role: 'assistant', content: 'Something went wrong.' }]);
     }
     setTyping(false);
@@ -78,11 +70,11 @@ export default function ChatbotWidget() {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg>
               </span>
               <div>
-                <h4>CineBot AI</h4>
-                <small className="typing-status">{typing ? 'CineBot is thinking...' : 'Online and ready'}</small>
+                <h4>Booking assistant</h4>
+                <small className="typing-status">{typing ? 'CineBot is thinking...' : 'Ask about showtimes or seats'}</small>
               </div>
             </div>
-            <button className="chat-close" onClick={() => setIsOpen(false)}>
+            <button className="chat-close" aria-label="Close booking assistant" onClick={() => setIsOpen(false)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
             </button>
           </div>
@@ -98,7 +90,7 @@ export default function ChatbotWidget() {
                 <div className="chat-bubble-content">
                   <div className={`chat-bubble ${msg.role}`}>
                     {msg.content.split('\n').map((line, i) => (
-                      <p key={i}>{line.includes('**') ? <strong dangerouslySetInnerHTML={{__html: line.replace(/\*\*/g, '')}}></strong> : line}</p>
+                      <p key={i}>{line.includes('**') ? <strong>{line.replace(/\*\*/g, '')}</strong> : line}</p>
                     ))}
                   </div>
                   {msg.quickOptions && msg.quickOptions.length > 0 && !typing && idx === messages.length - 1 && (
@@ -139,7 +131,8 @@ export default function ChatbotWidget() {
         </div>
       )}
 
-      <button className={`chatbot-toggle ${isOpen ? 'active' : ''}`} onClick={() => setIsOpen(!isOpen)}>
+      <button className={`chatbot-toggle ${isOpen ? 'active' : ''}`} aria-label="Booking assistant" aria-expanded={isOpen}
+        onClick={() => { setIsOpen(!isOpen); if (!isOpen && !sessionId && !typing) initChat(); }}>
         {isOpen ? (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
         ) : (

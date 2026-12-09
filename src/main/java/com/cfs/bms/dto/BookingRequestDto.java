@@ -4,6 +4,9 @@ package com.cfs.bms.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
@@ -12,8 +15,12 @@ import java.util.List;
 @AllArgsConstructor
 public class BookingRequestDto {
 
+    @NotNull
     private Long userId;
-    protected Long showId;
+    @NotNull
+    private Long showId;
+    @NotEmpty
+    @Size(max = 10)
     private List<Long> seatIds;
     private String paymentMethod;
 }

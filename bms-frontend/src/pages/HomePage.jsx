@@ -1,45 +1,37 @@
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { movieAPI } from '../services/api';
+import useMovieCatalog from '../hooks/useMovieCatalog';
+import CatalogStatus from '../components/CatalogStatus';
 import MovieCard from '../components/MovieCard';
 import HeroCarousel from '../components/HeroCarousel';
 import './HomePage.css';
 
 export default function HomePage() {
-  const [movies, setMovies] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    movieAPI.getAll()
-      .then(res => setMovies(res.data))
-      .catch(err => console.error("Error fetching movies:", err))
-      .finally(() => setLoading(false));
-  }, []);
+  const catalog = useMovieCatalog();
 
   return (
-    <div className="page home-page">
-      {!loading && movies.length > 0 && (
-        <HeroCarousel movies={movies} />
-      )}
-
-      <section className="section container">
-        <div className="section-header">
-          <h2 className="section-title">Recommended <span className="gradient-text">Movies</span></h2>
-          <Link to="/movies" className="view-all-link">See all →</Link>
+    <main className="page home-page">
+      <HeroCarousel movies={catalog.movies} />
+      <section className="catalog-section container" id="now-showing" aria-labelledby="catalog-heading">
+        <div className="catalog-heading">
+          <div>
+            <h2 id="catalog-heading" className="section-title">Now showing</h2>
+            <p>Browse the demo lineup and pick a showtime.</p>
+          </div>
+          <Link to="/movies" className="catalog-link">All movies <span aria-hidden="true">↗</span></Link>
         </div>
-        
-        {loading ? (
+        {catalog.movies.length > 0 ? (
           <div className="movies-grid">
-            {[1, 2, 3, 4, 5].map(i => <div key={i} className="movie-card skeleton" style={{ height: '380px' }}></div>)}
+            {catalog.movies.map(movie => <MovieCard key={movie.id} movie={movie} />)}
           </div>
-        ) : (
-          <div className="movies-grid">
-            {movies.slice(1).map(movie => (
-              <MovieCard key={movie.id} movie={movie} />
-            ))}
-          </div>
-        )}
+        ) : <CatalogStatus {...catalog} emptyMessage="No movies are currently showing." />}
       </section>
-    </div>
+      <footer className="cinema-footer">
+        <div className="container">
+          <strong>Matinee</strong>
+          <span>Portfolio demo · Bookings and payments are simulated.</span>
+          <a href="https://github.com/ayushgupta1062/BookMyShow_Clone">Source code ↗</a>
+        </div>
+      </footer>
+    </main>
   );
 }

@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
 export default function Auth({ isLogin }) {
-  const [formData, setFormData] = useState({ name: '', email: '', password: '', phoneNumber: '', adminCode: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', password: '', phoneNumber: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { login, signup } = useAuth();
@@ -39,7 +39,7 @@ export default function Auth({ isLogin }) {
       <div className="auth-card glass-card">
         <div className="auth-header text-center mb-4">
           <h2>{isLogin ? 'Welcome Back' : 'Create Account'}</h2>
-          <p className="text-secondary">{isLogin ? 'Log in to continue booking' : 'Join the BookMyShow community'}</p>
+          <p className="text-secondary">{isLogin ? 'Log in to continue booking' : 'Create an account to book demo tickets'}</p>
         </div>
         
         {error && <div className="auth-error">{error}</div>}
@@ -68,13 +68,6 @@ export default function Auth({ isLogin }) {
             <label className="input-label">Password</label>
             <input type="password" name="password" className="input-field" required value={formData.password} onChange={handleChange} />
           </div>
-
-          {!isLogin && (
-            <div className="form-group mt-4">
-              <label className="input-label">Admin Code (Optional)</label>
-              <input type="text" name="adminCode" className="input-field" placeholder="Secret code for admin access" value={formData.adminCode} onChange={handleChange} />
-            </div>
-          )}
 
           <button type="submit" className="btn-primary w-100 mt-4" disabled={loading}>
             {loading ? 'Processing...' : (isLogin ? 'Login' : 'Sign Up')}

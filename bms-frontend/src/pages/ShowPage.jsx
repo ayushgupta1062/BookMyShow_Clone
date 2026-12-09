@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { showAPI, cartAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -17,38 +17,28 @@ export default function ShowPage() {
   const [error, setError] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
 
-  useEffect(() => {
-    fetchShowData();
+  const getRecommendations = useCallback((count) => {
+    return showAPI.recommendSeats(id, count)
+      .then(res => setRecommendedSeatIds((res.data.recommendedSeats ?? []).map(seat => seat.id)))
+      .catch(() => setRecommendedSeatIds([]));
   }, [id]);
 
-  const fetchShowData = () => {
-    showAPI.getById(id)
+  const fetchShowData = useCallback(() => {
+    return showAPI.getById(id)
       .then(res => {
         setShow(res.data);
         setSeats(res.data.availableSeats || []);
-        // Get recommendations automatically if we have available seats
-        if (res.data.availableSeats && res.data.availableSeats.length > 0) {
-          getRecommendations(2); // default suggest 2
-        } else {
-          setLoading(false);
-        }
+        setSelectedSeatIds([]);
+        setError('');
+        if (res.data.availableSeats?.length) getRecommendations(2);
       })
-      .catch(err => {
-        console.error(err);
-        setError('Failed to load show details.');
-        setLoading(false);
-      });
-  };
-
-  const getRecommendations = (count) => {
-    showAPI.recommendSeats(id, count)
-      .then(res => {
-        const ids = res.data.recommendedSeats.map(s => s.id);
-        setRecommendedSeatIds(ids);
-      })
-      .catch(err => console.error("Rec error:", err))
+      .catch(() => setError('Failed to load show details.'))
       .finally(() => setLoading(false));
-  };
+  }, [id, getRecommendations]);
+
+  useEffect(() => {
+    fetchShowData();
+  }, [fetchShowData]);
 
   const toggleSeat = (seatId) => {
     setSelectedSeatIds(prev => {

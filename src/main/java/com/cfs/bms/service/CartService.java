@@ -2,6 +2,7 @@ package com.cfs.bms.service;
 
 import com.cfs.bms.dto.*;
 import com.cfs.bms.exception.ResourceNotFoundException;
+import com.cfs.bms.exception.SeatUnavaliableException;
 import com.cfs.bms.model.*;
 import com.cfs.bms.repository.*;
 import org.slf4j.Logger;
@@ -47,8 +48,10 @@ public class CartService {
                     .orElseThrow(() -> new ResourceNotFoundException("Show not found with ID: " + request.getShowId()));
 
             List<ShowSeat> seats = showSeatRepository.findAllById(request.getSeatIds());
-            if (seats.isEmpty()) {
-                throw new ResourceNotFoundException("No valid seats found for the given IDs");
+            if (seats.isEmpty() || seats.size() != request.getSeatIds().size()
+                    || seats.stream().anyMatch(seat -> !show.getId().equals(seat.getShow().getId())
+                            || !"AVAILABLE".equals(seat.getStatus()))) {
+                throw new SeatUnavaliableException("Select available seats for this show");
             }
 
             double totalPrice = seats.stream()

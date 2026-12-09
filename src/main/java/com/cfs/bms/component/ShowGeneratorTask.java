@@ -3,75 +3,82 @@ package com.cfs.bms.component;
 import com.cfs.bms.dto.MovieDto;
 import com.cfs.bms.dto.ScreenDto;
 import com.cfs.bms.dto.ShowDto;
-import com.cfs.bms.dto.TheaterDto;
 import com.cfs.bms.model.Movie;
 import com.cfs.bms.repository.MovieRepository;
+import com.cfs.bms.repository.ShowRepository;
 import com.cfs.bms.service.ScreenService;
 import com.cfs.bms.service.ShowService;
 import com.cfs.bms.service.TheaterService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.annotation.Order;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
-public class ShowGeneratorTask {
+@Order(1)
+@ConditionalOnProperty(name = "app.demo.seed", havingValue = "true")
+public class ShowGeneratorTask implements CommandLineRunner {
 
-    @Autowired
-    private MovieRepository movieRepository;
+    public static final ZoneId CINEMA_ZONE = ZoneId.of("Asia/Kolkata");
+    private static final int DAYS = 7;
 
-    @Autowired
-    private TheaterService theaterService;
+    private final MovieRepository movies;
+    private final ShowRepository shows;
+    private final TheaterService theaters;
+    private final ScreenService screens;
+    private final ShowService showService;
 
-    @Autowired
-    private ScreenService screenService;
+    public ShowGeneratorTask(MovieRepository movies, ShowRepository shows, TheaterService theaters,
+            ScreenService screens, ShowService showService) {
+        this.movies = movies;
+        this.shows = shows;
+        this.theaters = theaters;
+        this.screens = screens;
+        this.showService = showService;
+    }
 
-    @Autowired
-    private ShowService showService;
+    @Override
+    public void run(String... args) {
+        generateDailyShows();
+    }
 
-    /**
-     * Runs every day at midnight (00:00).
-     * Generates shows for the 7th day from today, maintaining a 7-day rolling window.
-     */
-    @Scheduled(cron = "0 0 0 * * *")
-    public void generateDailyShows() {
-        System.out.println("🔄 Running daily background task: Generating shows for a week ahead...");
-        List<Movie> movies = movieRepository.findAll();
-        List<TheaterDto> theaters = theaterService.getAllTheaters();
-
-        if (movies.isEmpty() || theaters.isEmpty()) {
+    @Scheduled(cron = "0 0 0 * * *", zone = "Asia/Kolkata")
+    public synchronized void generateDailyShows() {
+        List<Movie> catalog = movies.findAll(org.springframework.data.domain.Sort.by("id"));
+        if (catalog.isEmpty()) {
             return;
         }
 
-        // Generate shows for exactly 6 days from now (to keep a 7-day rolling window)
-        LocalDateTime targetDate = LocalDateTime.now().plusDays(6).withHour(18).withMinute(0).withSecond(0).withNano(0);
-
-        for (TheaterDto t : theaters) {
-            List<ScreenDto> screens = screenService.getScreensByTheaterId(t.getId());
-            for (int i = 0; i < screens.size(); i++) {
-                ScreenDto s = screens.get(i);
-                // Cycle through movies based on theater and screen index to add variety
-                Movie m = movies.get((t.getId().intValue() + i) % movies.size());
-
-                ShowDto show = new ShowDto();
-                MovieDto movieDto = new MovieDto();
-                movieDto.setId(m.getId());
-                show.setMovie(movieDto);
-
-                ScreenDto screenDto = new ScreenDto();
-                screenDto.setId(s.getId());
-                show.setScreen(screenDto);
-
-                show.setStartTime(targetDate);
-                show.setEndTime(targetDate.plusMinutes(m.getDurationMins()));
-
-                try {
+        LocalDateTime now = LocalDateTime.now(CINEMA_ZONE);
+        LocalDate today = now.toLocalDate();
+        for (var theater : theaters.getAllTheaters()) {
+            for (ScreenDto screen : screens.getScreensByTheaterId(theater.getId())) {
+                var occupied = shows.findByScreenIdAndStartTimeBetween(screen.getId(),
+                                today.atStartOfDay(), today.plusDays(DAYS).atStartOfDay()).stream()
+                        .map(show -> show.getStartTime().toLocalDate())
+                        .collect(Collectors.toSet());
+                for (int day = 0; day < DAYS; day++) {
+                    LocalDate date = today.plusDays(day);
+                    LocalDateTime start = date.atTime(LocalTime.of(18, 0));
+                    if (!start.isAfter(now) || occupied.contains(date)) {
+                        continue;
+                    }
+                    Movie movie = catalog.get(Math.floorMod(date.toEpochDay() + screen.getId(), catalog.size()));
+                    MovieDto match = new MovieDto();
+                    match.setId(movie.getId());
+                    ShowDto show = new ShowDto();
+                    show.setMovie(match);
+                    show.setScreen(screen);
+                    show.setStartTime(start);
                     showService.creteShow(show);
-                    System.out.println("✅ Scheduled show for " + m.getTitle() + " at " + targetDate.toLocalDate());
-                } catch (Exception e) {
-                    System.err.println("❌ Failed to schedule show: " + e.getMessage());
                 }
             }
         }

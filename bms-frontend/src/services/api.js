@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+const apiOrigin = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '')
+  || (import.meta.env.DEV ? '' : 'https://bookmyshow-clone-sqm7.onrender.com');
+
 const API = axios.create({
-  baseURL: "https://bookmyshow-clone-sqm7.onrender.com/api",
+  baseURL: `${apiOrigin}/api`,
+  timeout: 90_000,
 });
 API.interceptors.request.use(config => {
   const token = localStorage.getItem('bms_token');
@@ -16,9 +20,9 @@ export const authAPI = {
 };
 
 export const movieAPI = {
-  getAll: () => API.get('/movies'),
+  getAll: (config) => API.get('/movies', config),
   getById: (id) => API.get(`/movies/${id}`),
-  search: (title) => API.get(`/movies/search?title=${title}`),
+  search: (title, config) => API.get('/movies/search', { ...config, params: { title } }),
   create: (data) => API.post('/movies', data),
   update: (id, data) => API.put(`/movies/${id}`, data),
   delete: (id) => API.delete(`/movies/${id}`),
@@ -57,7 +61,7 @@ export const theaterAPI = {
 };
 
 export const chatAPI = {
-  start: (userId) => API.post(`/chat/start${userId ? `?userId=${userId}` : ''}`),
+  start: () => API.post('/chat/start'),
   sendMessage: (data) => API.post('/chat/message', data),
   getSession: (sessionId) => API.get(`/chat/session/${sessionId}`),
 };

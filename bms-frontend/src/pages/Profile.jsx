@@ -1,13 +1,17 @@
 import { useState, useEffect } from 'react';
+import { Navigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { bookingAPI } from '../services/api';
 import './Profile.css';
 
 export default function Profile() {
   const { user } = useAuth();
+  const { state } = useLocation();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [cancelling, setCancelling] = useState(null);
+  const [cancelError, setCancelError] = useState('');
 
   useEffect(() => {
     if (user && user.id) {
@@ -24,10 +28,28 @@ export default function Profile() {
     }
   }, [user]);
 
-  if (loading) return <div className="page container"><div className="skeleton" style={{height:'300px'}}></div></div>;
+  async function cancelBooking(booking) {
+    if (!window.confirm('Cancel this demo booking and release its seats?')) return;
+    setCancelling(booking.id);
+    setCancelError('');
+    try {
+      const { data } = await bookingAPI.cancel(booking.id);
+      setBookings(current => current.map(item => item.id === data.id ? data : item));
+    } catch {
+      setCancelError('The booking could not be cancelled. Try again.');
+    } finally {
+      setCancelling(null);
+    }
+  }
+
+  if (!user) return <Navigate to="/login" replace state={{ returnTo: '/profile' }} />;
+  if (loading) return <div className="page container"><p role="status">Loading your bookings…</p></div>;
 
   return (
     <div className="page profile-page container">
+      {state?.confirmation && (
+        <p className="catalog-status" role="status">Booking confirmed · #{state.confirmation.slice(0, 8).toUpperCase()}</p>
+      )}
       <div className="profile-header glass-card">
         <div className="profile-user-info">
           <div className="profile-user-avatar">{user?.name?.charAt(0)}</div>
@@ -41,12 +63,13 @@ export default function Profile() {
       <div className="bookings-section">
         <h2 className="section-title">My Bookings</h2>
         {error && <p className="error-text">{error}</p>}
+        {cancelError && <p className="error-text" role="alert">{cancelError}</p>}
         
-        {bookings.length === 0 ? (
+        {!error && (bookings.length === 0 ? (
           <div className="no-bookings glass-card">
             <div className="empty-icon">🎟️</div>
             <h3>No bookings found</h3>
-            <p>You haven't booked any movies yet. Start exploring!</p>
+            <Link to="/movies" className="catalog-link">Browse movies</Link>
           </div>
         ) : (
           <div className="bookings-list">
@@ -87,11 +110,17 @@ export default function Profile() {
                       <span className="value amount">₹{booking.totalAmount.toFixed(2)}</span>
                     </div>
                   </div>
+                  {booking.status === 'CONFIRMED' && (
+                    <button className="btn-outline booking-cancel" disabled={cancelling !== null}
+                      onClick={() => cancelBooking(booking)}>
+                      {cancelling === booking.id ? 'Cancelling…' : 'Cancel demo booking'}
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
           </div>
-        )}
+        ))}
       </div>
     </div>
   );

@@ -1,30 +1,21 @@
 package com.cfs.bms.component;
 
-import com.cfs.bms.dto.MovieDto;
-import com.cfs.bms.dto.ScreenDto;
-import com.cfs.bms.dto.ShowDto;
 import com.cfs.bms.dto.TheaterDto;
 import com.cfs.bms.model.Movie;
-import com.cfs.bms.model.User;
 import com.cfs.bms.repository.MovieRepository;
-import com.cfs.bms.repository.UserRepository;
-import com.cfs.bms.service.ScreenService;
-import com.cfs.bms.service.ShowService;
 import com.cfs.bms.service.TheaterService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.annotation.Order;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 
 @Component
+@Order(0)
+@ConditionalOnProperty(name = "app.demo.seed", havingValue = "true")
 public class DataSeeder implements CommandLineRunner {
-
-    @Autowired
-    private UserRepository userRepository;
 
     @Autowired
     private MovieRepository movieRepository;
@@ -32,25 +23,17 @@ public class DataSeeder implements CommandLineRunner {
     @Autowired
     private TheaterService theaterService;
 
-    @Autowired
-    private ShowService showService;
-
-    @Autowired
-    private ScreenService screenService;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
     @Override
+    @Transactional
     public void run(String... args) throws Exception {
         String[][] movieData = {
                 { "Dune: Part Two", "Sci-Fi, Adventure", "English", "166", "2024-03-01",
-                        "https://tse1.mm.bing.net/th/id/OIP.eMoRWdy4PDxagmLcN0w7YwHaLH?w=960&h=1440&rs=1&pid=ImgDetMain&o=7&rm=3",
-                        "https://images.plex.tv/photo?size=large-1280&url=https:%2F%2Fmetadata-static.plex.tv%2F5%2Fgracenote%2F56b43b2dd7bc2b87c6259672bab47dfa.jpg",
+                        "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+                        "https://image.tmdb.org/t/p/w1280/5Eip60UDiPLASyKjmHPMruggTc4.jpg",
                         "Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family." },
                 { "Oppenheimer", "Biography, Drama", "English", "180", "2023-07-21",
-                        "https://image.tmdb.org/t/p/original/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
-                        "https://image.tmdb.org/t/p/original/nb3uS7z9vNfj99vYmt79vGPv69m.jpg",
+                        "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+                        "https://image.tmdb.org/t/p/w1280/nb3uS7z9vNfj99vYmt79vGPv69m.jpg",
                         "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb." },
                 { "Jawan", "Action, Thriller", "Hindi", "169", "2023-09-07",
                         "https://occ-0-3011-116.1.nflxso.net/dnm/api/v6/E8vDc_W8CLv7-yMQu8KMEC7Rrr8/AAAABQvKH5_Hp6dtGbwlU0QTaFS0zviQ3eXWacIYTrgArimrDGZUtoPYRAWxTHoYCe0_uiTdjDCbHFBb-jn_36vAxJUTyAuJTIV47usl.jpg?r=a78",
@@ -70,16 +53,7 @@ public class DataSeeder implements CommandLineRunner {
                         "A gang leader makes a promise to his dying friend and takes on the other criminal gangs." }
         };
 
-        // Always sync poster and backdrop URLs from code to DB
-        for (String[] md : movieData) {
-            movieRepository.findByTitle(md[0]).ifPresent(m -> {
-                m.setPosterUrl(md[5]);
-                m.setBackdropUrl(md[6]);
-                movieRepository.save(m);
-            });
-        }
-
-        // Only do full initial seed if DB is empty
+        // Seed the demo catalog on an empty database.
         if (movieRepository.count() == 0) {
             for (String[] md : movieData) {
                 Movie m = new Movie();
@@ -94,56 +68,23 @@ public class DataSeeder implements CommandLineRunner {
                 m.setDescription(md[7]);
                 movieRepository.save(m);
             }
-            System.out.println("✅ Movies seeded.");
+        }
 
-            // 3. Seed Theaters & Shows (only if movies were just seeded to avoid
-            // duplication)
+        if (theaterService.getAllTheaters().isEmpty()) {
             TheaterDto t1 = new TheaterDto();
             t1.setName("PVR ICON Java");
             t1.setCity("Mumbai");
             t1.setAddress("Phoenix Palladium, Lower Parel");
             t1.setTotalScreens(3);
-            t1 = theaterService.createTheater(t1);
+            theaterService.createTheater(t1);
 
             TheaterDto t2 = new TheaterDto();
             t2.setName("INOX Laserplex Java");
             t2.setCity("Delhi");
             t2.setAddress("Nehru Place");
             t2.setTotalScreens(2);
-            t2 = theaterService.createTheater(t2);
+            theaterService.createTheater(t2);
 
-            System.out.println("✅ Theaters seeded.");
-
-            // Add Shows
-            List<Movie> movies = movieRepository.findAll();
-            List<TheaterDto> theaters = List.of(t1, t2);
-
-            for (TheaterDto t : theaters) {
-                List<ScreenDto> screens = screenService.getScreensByTheaterId(t.getId());
-                for (int i = 0; i < screens.size(); i++) {
-                    ScreenDto s = screens.get(i);
-                    Movie m = movies.get((t.getId().intValue() + i) % movies.size());
-
-                    // Seed shows for the next 7 days
-                    for (int day = 0; day < 7; day++) {
-                        ShowDto show = new ShowDto();
-                        MovieDto movieDto = new MovieDto();
-                        movieDto.setId(m.getId());
-                        show.setMovie(movieDto);
-
-                        ScreenDto screenDto = new ScreenDto();
-                        screenDto.setId(s.getId());
-                        show.setScreen(screenDto);
-
-                        show.setStartTime(
-                                LocalDateTime.now().plusDays(day).withHour(18).withMinute(0).withSecond(0).withNano(0));
-                        show.setEndTime(show.getStartTime().plusMinutes(m.getDurationMins()));
-
-                        showService.creteShow(show);
-                    }
-                }
-            }
-            System.out.println("✅ Shows seeded.");
         }
     }
 }

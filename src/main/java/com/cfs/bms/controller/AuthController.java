@@ -29,8 +29,6 @@ public class AuthController {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
-    private static final String ADMIN_SECRET_CODE = "BMS_ADMIN_2024";
-
     @Autowired
     private UserRepository userRepository;
 
@@ -51,9 +49,6 @@ public class AuthController {
         }
 
         String role = "ROLE_USER";
-        if (ADMIN_SECRET_CODE.equals(request.getAdminCode())) {
-            role = "ROLE_ADMIN";
-        }
 
         User user = new User();
         user.setName(request.getName());

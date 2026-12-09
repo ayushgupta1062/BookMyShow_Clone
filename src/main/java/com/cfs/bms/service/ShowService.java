@@ -12,6 +12,7 @@ import com.cfs.bms.repository.ShowRepository;
 import com.cfs.bms.repository.ShowSeatRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -37,6 +38,7 @@ public class ShowService {
     private SeatRecommendationService seatRecommendationService;
 
 
+    @Transactional
     public ShowDto creteShow(ShowDto showDto)
     {
         Show show=new Show();
@@ -117,23 +119,19 @@ public class ShowService {
 
     public List<ShowDto> getShowsByMovie(Long movieId)
     {
-        List<Show> shows=showRepository.findByMovieId(movieId);
+        List<Show> shows = showRepository.findByMovieIdAndStartTimeAfterOrderByStartTime(
+                movieId, LocalDateTime.now(com.cfs.bms.component.ShowGeneratorTask.CINEMA_ZONE));
         return shows.stream()
-                .map(show -> {
-                    List<ShowSeat> allSeats = showSeatRepository.findByShowId(show.getId());
-                    return mapToDto(show, allSeats);
-                })
+                .map(show -> mapToDto(show, List.of()))
                 .collect(Collectors.toList());
     }
 
     public List<ShowDto> getShowsByMovieAndCity(Long movieId,String city)
     {
-        List<Show> shows=showRepository.findByMovie_IdAndScreen_Theater_City(movieId,city);
+        List<Show> shows = showRepository.findByMovie_IdAndScreen_Theater_CityIgnoreCaseAndStartTimeAfterOrderByStartTime(
+                movieId, city, LocalDateTime.now(com.cfs.bms.component.ShowGeneratorTask.CINEMA_ZONE));
         return shows.stream()
-                .map(show -> {
-                    List<ShowSeat> allSeats = showSeatRepository.findByShowId(show.getId());
-                    return mapToDto(show, allSeats);
-                })
+                .map(show -> mapToDto(show, List.of()))
                 .collect(Collectors.toList());
     }
 

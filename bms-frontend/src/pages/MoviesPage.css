@@ -47,3 +47,31 @@
   .page-header { flex-direction: column; align-items: flex-start; }
   .movies-search-form { max-width: 100%; }
 }
+
+.catalog-status {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 38px 20px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.catalog-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border-hover);
+  border-top-color: #ffc0a2;
+  border-radius: 50%;
+  animation: catalog-spin .9s linear infinite;
+}
+@keyframes catalog-spin { to { transform: rotate(360deg); } }
+
+.movie-filter { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+.movie-filter select { width: auto; }
+.clear-filters { margin-top: 20px; }
+.movies-page .section-subtitle { margin-bottom: 0; }
+.movies-page.page { padding-top: 104px; padding-bottom: 60px; }

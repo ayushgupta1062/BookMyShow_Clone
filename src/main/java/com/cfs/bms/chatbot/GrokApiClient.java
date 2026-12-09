@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
+import java.time.Duration;
 
 import java.util.List;
 import java.util.Map;
@@ -77,7 +77,7 @@ public class GrokApiClient {
                     .bodyValue(requestBody)
                     .retrieve()
                     .bodyToMono(Map.class)
-                    .block();
+                    .block(Duration.ofSeconds(5));
 
             if (response != null && response.containsKey("choices")) {
                 List<?> choices = (List<?>) response.get("choices");

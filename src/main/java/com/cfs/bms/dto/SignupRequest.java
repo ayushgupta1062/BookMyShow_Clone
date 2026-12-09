@@ -20,7 +20,4 @@ public class SignupRequest {
 
     @NotBlank(message = "Phone number is required")
     private String phoneNumber;
-
-    // Optional: allow creating admin accounts with a secret code
-    private String adminCode;
 }

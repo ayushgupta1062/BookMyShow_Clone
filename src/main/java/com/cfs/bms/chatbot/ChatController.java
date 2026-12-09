@@ -1,26 +1,31 @@
 package com.cfs.bms.chatbot;
 
+import com.cfs.bms.model.User;
+import com.cfs.bms.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/chat")
-@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:5173"})
 public class ChatController {
 
     @Autowired
     private ChatService chatService;
+
+    @Autowired
+    private UserRepository users;
 
     /**
      * Start a new chat session.
      * Returns sessionId and greeting message.
      */
     @PostMapping("/start")
-    public ResponseEntity<Map<String, Object>> startSession(
-            @RequestParam(required = false) Long userId) {
+    public ResponseEntity<Map<String, Object>> startSession(Principal principal) {
+        Long userId = principal == null ? null : users.findByEmail(principal.getName()).map(User::getId).orElse(null);
         return ResponseEntity.ok(chatService.startSession(userId));
     }
 
