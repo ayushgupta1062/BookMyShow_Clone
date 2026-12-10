@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { movieAPI, theaterAPI, showAPI, screenAPI } from '../services/api';
 import './AdminDashboard.css';
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ onCatalogChange }) {
   const [activeTab, setActiveTab] = useState('movies');
 
   // Movie state
@@ -52,6 +52,7 @@ export default function AdminDashboard() {
     if (window.confirm('Are you sure you want to delete this movie? All associated shows and bookings will be deleted.')) {
       movieAPI.delete(id)
         .then(() => {
+          onCatalogChange();
           showMsg('success', 'Movie deleted successfully!');
           setMoviesList(moviesList.filter(m => m.id !== id));
         })
@@ -95,6 +96,7 @@ export default function AdminDashboard() {
     setLoading(true);
     movieAPI.create(movieData)
       .then(() => {
+        onCatalogChange();
         showMsg('success', 'Movie added successfully!');
         setMovieData({ title: '', genre: '', language: '', durationMins: '', description: '', posterUrl: '', backdropUrl: '', releaseDate: '' });
       })

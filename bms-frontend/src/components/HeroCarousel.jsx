@@ -32,16 +32,25 @@ export default function HeroCarousel({ movies }) {
 
   if (!movies || movies.length === 0) return null;
 
-  const currentMovie = movies[currentIndex];
+  const currentMovie = movies[currentIndex % movies.length];
+  const artwork = currentMovie.backdropUrl || currentMovie.posterUrl;
 
   return (
     <div className="hero-carousel">
       <div className={`hero-slide ${isTransitioning ? 'fade-out' : 'fade-in'}`}>
         <div className="hero-bg">
-          {currentMovie.backdropUrl ? (
-            <img src={currentMovie.backdropUrl} alt={currentMovie.title} />
-          ) : currentMovie.posterUrl ? (
-            <img src={currentMovie.posterUrl} alt={currentMovie.title} />
+          {artwork ? (
+            <img
+              key={artwork}
+              src={artwork}
+              alt=""
+              fetchPriority="high"
+              onError={({ currentTarget }) => {
+                const poster = currentMovie.posterUrl;
+                if (poster && currentTarget.getAttribute('src') !== poster) currentTarget.src = poster;
+                else currentTarget.hidden = true;
+              }}
+            />
           ) : (
             <div className="hero-bg-placeholder" />
           )}

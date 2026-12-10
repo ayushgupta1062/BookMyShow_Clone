@@ -58,6 +58,7 @@
 .nav-search:focus-within { border-color: var(--accent); background: rgba(229,9,20,0.05); }
 .nav-search-input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
@@ -93,6 +94,7 @@
 .nav-links a:hover { color: white; }
 .admin-link { color: var(--gold) !important; display: flex; align-items: center; }
 .nav-actions { display: flex; gap: 12px; align-items: center; margin-left: auto; }
+.nav-actions > a { padding: 9px 20px; font-size: 0.88rem; white-space: nowrap; }
 .user-menu { position: relative; }
 .user-avatar {
   display: flex;
@@ -170,3 +172,20 @@
 .drop-item:hover { background: var(--bg-card); color: white; }
 .drop-item:hover svg { opacity: 1; color: var(--accent); }
 .drop-logout:hover { color: var(--accent); }
+
+@media (max-width: 700px) {
+  .nav-inner { padding: 0 14px; gap: 12px; }
+  .nav-search { display: none; }
+  .nav-logo { gap: 6px; }
+  .logo-icon-svg { width: 24px; height: 24px; padding: 4px; }
+  .logo-text { font-size: 1.14rem; }
+  .nav-links { gap: 10px; }
+  .nav-actions { gap: 6px; }
+  .nav-actions > a { padding: 8px 10px; font-size: 0.78rem; }
+  .nav-actions .user-name { display: none; }
+}
+
+@media (max-width: 360px) {
+  .nav-inner { flex-wrap: wrap; row-gap: 8px; }
+  .nav-links { order: 1; flex-basis: 100%; }
+}

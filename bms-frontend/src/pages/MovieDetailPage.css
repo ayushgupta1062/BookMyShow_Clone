@@ -51,6 +51,7 @@
   max-width: 800px;
 }
 .shows-section { padding: 60px 24px; }
+.showtimes-status { padding: 28px 20px; }
 .date-selector {
   display: flex;
   gap: 12px;

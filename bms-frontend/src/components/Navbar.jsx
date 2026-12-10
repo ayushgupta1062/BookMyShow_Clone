@@ -25,7 +25,7 @@ export default function Navbar() {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    if (searchVal.trim()) { navigate(`/movies?search=${searchVal}`); setSearchVal(''); }
+    if (searchVal.trim()) { navigate(`/movies?search=${encodeURIComponent(searchVal.trim())}`); setSearchVal(''); }
   };
 
   return (
@@ -89,8 +89,8 @@ export default function Navbar() {
             </div>
           ) : (
             <>
-              <Link to="/login" className="btn-outline" style={{padding:'9px 20px',fontSize:'0.88rem'}}>Login</Link>
-              <Link to="/signup" className="btn-primary" style={{padding:'9px 20px',fontSize:'0.88rem'}}>Sign Up</Link>
+              <Link to="/login" className="btn-outline">Login</Link>
+              <Link to="/signup" className="btn-primary">Sign Up</Link>
             </>
           )}
         </div>

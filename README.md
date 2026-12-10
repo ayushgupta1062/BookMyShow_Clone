@@ -58,7 +58,7 @@ An empty PostgreSQL database gets a demo catalog and upcoming screenings. Existi
 
 For a deployment that previously used credentials from the repository, rotate the old database password and JWT signing secret. Review the roles of any accounts transferred from the old database before reopening the service.
 
-Neon Free has usage limits and scales compute to zero when idle. Render Free can take about a minute to wake. The frontend shows progress and offers a retry when the API is unavailable. The chatbot uses its built-in booking flow by default.
+Neon Free has usage limits and scales compute to zero when idle. Render Free can take about a minute to wake. The Vercel build bundles a public movie catalog in `bms-frontend/src/services/catalogSnapshot.json` for immediate browsing and refreshes it from Render in the background. Refresh the bundled catalog when publishing a new demo lineup. Showtimes and booking use live data. The chatbot uses its built-in booking flow by default.
 
 ### Vercel
 

@@ -1,0 +1,79 @@
+[
+  {
+    "id": 1,
+    "title": "Dune: Part Two",
+    "description": "Paul Atreides unites with Chani and the Fremen while on a warpath of revenge against the conspirators who destroyed his family.",
+    "language": "English",
+    "genre": "Sci-Fi, Adventure",
+    "durationMins": 166,
+    "releaseDate": "2024-03-01",
+    "posterUrl": "https://tse1.mm.bing.net/th/id/OIP.eMoRWdy4PDxagmLcN0w7YwHaLH?w=960&h=1440&rs=1&pid=ImgDetMain&o=7&rm=3",
+    "backdropUrl": "https://images.plex.tv/photo?size=large-1280&url=https:%2F%2Fmetadata-static.plex.tv%2F5%2Fgracenote%2F56b43b2dd7bc2b87c6259672bab47dfa.jpg"
+  },
+  {
+    "id": 2,
+    "title": "Oppenheimer",
+    "description": "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb.",
+    "language": "English",
+    "genre": "Biography, Drama",
+    "durationMins": 180,
+    "releaseDate": "2023-07-21",
+    "posterUrl": "https://image.tmdb.org/t/p/original/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+    "backdropUrl": "https://image.tmdb.org/t/p/original/nb3uS7z9vNfj99vYmt79vGPv69m.jpg"
+  },
+  {
+    "id": 3,
+    "title": "Jawan",
+    "description": "A high-octane action thriller which outlines the emotional journey of a man who is set to rectify the wrongs in the society.",
+    "language": "Hindi",
+    "genre": "Action, Thriller",
+    "durationMins": 169,
+    "releaseDate": "2023-09-07",
+    "posterUrl": "https://occ-0-3011-116.1.nflxso.net/dnm/api/v6/E8vDc_W8CLv7-yMQu8KMEC7Rrr8/AAAABQvKH5_Hp6dtGbwlU0QTaFS0zviQ3eXWacIYTrgArimrDGZUtoPYRAWxTHoYCe0_uiTdjDCbHFBb-jn_36vAxJUTyAuJTIV47usl.jpg?r=a78",
+    "backdropUrl": "https://occ-0-3011-116.1.nflxso.net/dnm/api/v6/E8vDc_W8CLv7-yMQu8KMEC7Rrr8/AAAABQvKH5_Hp6dtGbwlU0QTaFS0zviQ3eXWacIYTrgArimrDGZUtoPYRAWxTHoYCe0_uiTdjDCbHFBb-jn_36vAxJUTyAuJTIV47usl.jpg?r=a78"
+  },
+  {
+    "id": 4,
+    "title": "Animal",
+    "description": "A son's obsessive love for his father leads to massive bloodshed and turmoil.",
+    "language": "Hindi",
+    "genre": "Action, Crime",
+    "durationMins": 201,
+    "releaseDate": "2023-12-01",
+    "posterUrl": "https://wallpaperaccess.com/full/12247313.jpg",
+    "backdropUrl": "https://image.tmdb.org/t/p/original/hr9rjR3J0xBBKmlJ4n3gvdnACd5.jpg"
+  },
+  {
+    "id": 5,
+    "title": "Kalki 2898 AD",
+    "description": "A modern-day avatar of Vishnu, a Hindu god, who is believed to have descended to earth to protect the world from evil forces.",
+    "language": "Telugu",
+    "genre": "Sci-Fi, Action",
+    "durationMins": 181,
+    "releaseDate": "2024-06-27",
+    "posterUrl": "https://m.media-amazon.com/images/S/pv-target-images/0e8c2a540ecdd6830315a6a1154460e3d047da9349d3b201b5cb355ed077dd04.jpg",
+    "backdropUrl": "https://occ-0-3012-114.1.nflxso.net/dnm/api/v6/6AYY37jfdO6hpXcMjf9Yu5cnmO0/AAAABWTNk4PPYuKp5vgKJlhm2VraP3HCK0j8_YSJsme1Yf1qTJikucMD4ckSOJEtHJaHDT-4OxFyWok6l0m8hGcYYuMHWGrHwAmch6eT.jpg?r=f9c"
+  },
+  {
+    "id": 6,
+    "title": "Salaar: Part 1 - Ceasefire",
+    "description": "A gang leader makes a promise to his dying friend and takes on the other criminal gangs.",
+    "language": "Telugu",
+    "genre": "Action, Thriller",
+    "durationMins": 175,
+    "releaseDate": "2023-12-22",
+    "posterUrl": "https://occ-0-3011-116.1.nflxso.net/dnm/api/v6/E8vDc_W8CLv7-yMQu8KMEC7Rrr8/AAAABWpJcd5ZjXBIpedLgwpj1JP-u_rAdjlr4Nn0M0e9yBn1S8vYfS2fP8l1Tg0jxjWJ7TRWOt2Cs4hovWr9ecrm2YpLQsFOuGyaVvfV.jpg?r=ca1",
+    "backdropUrl": "https://occ-0-3011-116.1.nflxso.net/dnm/api/v6/E8vDc_W8CLv7-yMQu8KMEC7Rrr8/AAAABWpJcd5ZjXBIpedLgwpj1JP-u_rAdjlr4Nn0M0e9yBn1S8vYfS2fP8l1Tg0jxjWJ7TRWOt2Cs4hovWr9ecrm2YpLQsFOuGyaVvfV.jpg?r=ca1"
+  },
+  {
+    "id": 7,
+    "title": "Dhurandhar",
+    "description": "\"Dhurandhar\" is a 2025 Indian Hindi-language spy action thriller about an undercover Indian agent infiltrating Karachi's criminal and political networks to dismantle a terror network targeting India.",
+    "language": "Hindi",
+    "genre": "Action, Spy",
+    "durationMins": 190,
+    "releaseDate": "2026-03-17",
+    "posterUrl": "https://t2.genius.com/unsafe/600x600/https%3A%2F%2Fimages.genius.com%2Fd4f16240fa08eda214f1f6f21e72d587.1000x1000x1.png",
+    "backdropUrl": "https://damodr-digital-cdn.app.vista.co/media/entity/get/FilmBackdrop/HO00001645?width=1920"
+  }
+]

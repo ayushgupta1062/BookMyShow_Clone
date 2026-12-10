@@ -1,38 +1,45 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { movieAPI, showAPI } from '../services/api';
+import { readPublicList, showAPI } from '../services/api';
 import './MovieDetailPage.css';
 
-export default function MovieDetailPage() {
+export default function MovieDetailPage({ catalog }) {
   const { id } = useParams();
-  const [movie, setMovie] = useState(null);
-  const [shows, setShows] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const movie = catalog.movies.find(movie => String(movie.id) === id);
+  if (movie) return <MovieDetail key={id} movie={movie} />;
+  return (
+    <div className="page container">
+      {catalog.status === 'loading' ? <p role="status">Checking the movie catalog…</p> : (
+        <>
+          <h2>{catalog.status === 'live' ? 'Movie not found' : 'This movie is temporarily unavailable'}</h2>
+          <Link to="/movies" className="view-all-link">Browse movies →</Link>
+        </>
+      )}
+    </div>
+  );
+}
+
+function MovieDetail({ movie }) {
+  const { id } = movie;
+  const [response, setResponse] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   const [selectedDate, setSelectedDate] = useState('');
 
   useEffect(() => {
-    Promise.all([
-      movieAPI.getById(id),
-      showAPI.getByMovie(id)
-    ])
-    .then(([movieRes, showsRes]) => {
-      setMovie(movieRes.data);
-      setShows(showsRes.data);
-      if (showsRes.data.length > 0) {
-        // Set default date to the first available show date
-        const dates = [...new Set(showsRes.data.map(s => s.startTime.split('T')[0]))].sort();
-        setSelectedDate(dates[0]);
-      }
-    })
-    .catch(err => console.error(err))
-    .finally(() => setLoading(false));
-  }, [id]);
+    const controller = new AbortController();
+    readPublicList(config => showAPI.getByMovie(id, config), controller.signal)
+      .then(shows => setResponse({ attempt, shows, failed: false }))
+      .catch(() => {
+        if (!controller.signal.aborted) setResponse({ attempt, shows: [], failed: true });
+      });
+    return () => controller.abort();
+  }, [id, attempt]);
 
-  if (loading) return <div className="page container"><div className="skeleton" style={{height:'60vh', borderRadius:'16px'}}></div></div>;
-  if (!movie) return <div className="page container"><h2>Movie not found</h2></div>;
-
+  const latest = response?.attempt === attempt ? response : null;
+  const shows = latest?.shows ?? [];
   const availableDates = [...new Set(shows.map(s => s.startTime.split('T')[0]))].sort();
-  const filteredShows = shows.filter(s => s.startTime.startsWith(selectedDate));
+  const displayDate = availableDates.includes(selectedDate) ? selectedDate : availableDates[0];
+  const filteredShows = shows.filter(s => s.startTime.startsWith(displayDate));
 
   // Group shows by theater
   const showsByTheater = filteredShows.reduce((acc, show) => {
@@ -64,13 +71,22 @@ export default function MovieDetailPage() {
       <div className="container shows-section">
         <h2 className="section-title mb-4">Book <span className="gradient-text">Tickets</span></h2>
 
-        {availableDates.length > 0 ? (
+        {!latest ? (
+          <div className="empty-state showtimes-status" role="status">
+            <p>Loading live showtimes. The booking service may need a moment to start.</p>
+          </div>
+        ) : latest.failed ? (
+          <div className="empty-state showtimes-status" role="alert">
+            <p>Live showtimes are temporarily unavailable.</p>
+            <button className="btn-outline mt-3" onClick={() => setAttempt(value => value + 1)}>Try again</button>
+          </div>
+        ) : availableDates.length > 0 ? (
           <>
             <div className="date-selector">
               {availableDates.map(date => (
                 <button
                   key={date}
-                  className={`date-btn ${selectedDate === date ? 'active' : ''}`}
+                  className={`date-btn ${displayDate === date ? 'active' : ''}`}
                   onClick={() => setSelectedDate(date)}
                 >
                   <div className="date-month">{new Date(date).toLocaleString('default', { month: 'short' })}</div>

@@ -6,7 +6,7 @@ export default function MovieCard({ movie }) {
     <Link to={`/movies/${movie.id}`} className="movie-card">
       <div className="movie-poster-wrap">
         {movie.posterUrl
-          ? <img src={movie.posterUrl} alt={movie.title} className="movie-poster" />
+          ? <img src={movie.posterUrl} alt={movie.title} className="movie-poster" loading="lazy" decoding="async" />
           : <div className="movie-poster-placeholder">🎬</div>
         }
         <div className="movie-overlay">

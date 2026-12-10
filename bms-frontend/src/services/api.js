@@ -7,6 +7,28 @@ const API = axios.create({
   baseURL: `${apiOrigin}/api`,
   timeout: 90_000,
 });
+const publicAPI = API.create();
+
+// Render may return a gateway error or an HTML loading screen while the API wakes.
+const retryDelays = [0, 3_000, 6_000, 12_000, 20_000, 25_000];
+
+export async function readPublicList(request, signal) {
+  for (const [index, delay] of retryDelays.entries()) {
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    signal.throwIfAborted();
+    try {
+      const { data } = await request({ signal, timeout: 12_000 });
+      if (!Array.isArray(data)) throw new Error('Expected a list from the API');
+      return data;
+    } catch (error) {
+      const status = error.response?.status;
+      if (signal.aborted || (status && ![502, 503, 504].includes(status)) || index === retryDelays.length - 1) {
+        throw error;
+      }
+    }
+  }
+}
+
 API.interceptors.request.use(config => {
   const token = localStorage.getItem('bms_token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -20,7 +42,7 @@ export const authAPI = {
 };
 
 export const movieAPI = {
-  getAll: (config) => API.get('/movies', config),
+  getAll: (config) => publicAPI.get('/movies', config),
   getById: (id) => API.get(`/movies/${id}`),
   search: (title, config) => API.get('/movies/search', { ...config, params: { title } }),
   create: (data) => API.post('/movies', data),
@@ -31,7 +53,7 @@ export const movieAPI = {
 export const showAPI = {
   getAll: () => API.get('/shows'),
   getById: (id) => API.get(`/shows/${id}`),
-  getByMovie: (movieId) => API.get(`/shows/movie/${movieId}`),
+  getByMovie: (movieId, config) => publicAPI.get(`/shows/movie/${movieId}`, config),
   getByMovieAndCity: (movieId, city) => API.get(`/shows/movie/${movieId}/city/${city}`),
   recommendSeats: (showId, count) => API.get(`/shows/${showId}/recommend-seats?count=${count}`),
   create: (data) => API.post('/shows', data),
